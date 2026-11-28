@@ -17,9 +17,9 @@ trait PathCounter {
     ) -> usize;
 }
 
-struct TranverseEveryPath;
+struct TraverseEveryPath;
 
-impl TranverseEveryPath {
+impl TraverseEveryPath {
     /// The way this implementation works is that it starts at current, and recursively explores the
     /// different paths of the tree. It keeps track of nodes that have been seen already so that it
     /// doesnt go down paths it's already been down.
@@ -78,7 +78,7 @@ impl TranverseEveryPath {
     }
 }
 
-impl PathCounter for TranverseEveryPath {
+impl PathCounter for TraverseEveryPath {
     fn count_paths(
         &self,
         map: &HashMap<Device, HashSet<Device>>,
@@ -177,7 +177,7 @@ fn parse(input: &str) -> HashMap<Device, HashSet<Device>> {
             acc.insert(
                 Device(x.0),
                 x.1.split_whitespace()
-                    .map(|s| Device(s))
+                    .map(Device)
                     .collect::<HashSet<Device>>(),
             );
 
@@ -188,7 +188,7 @@ fn parse(input: &str) -> HashMap<Device, HashSet<Device>> {
 pub fn part_one(input: &str) -> Option<u64> {
     let device_map = parse(input);
 
-    let path_counter = TranverseEveryPath;
+    let path_counter = TraverseEveryPath;
 
     let count = path_counter.count_paths(&device_map, Device("you"), Device("out"), vec![]);
 
