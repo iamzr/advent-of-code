@@ -10,7 +10,10 @@ pub fn part_one(input: &str) -> Option<u64> {
 
     let mut total_presses = 0;
     for machine in machines {
-        let result =  match solve_with_fewest_presses(machine.indicator_light_diagram, machine.wiring_schematic) {
+        let result = match solve_with_fewest_presses(
+            machine.indicator_light_diagram,
+            machine.wiring_schematic,
+        ) {
             Some(v) => v,
             None => 0,
         };
@@ -29,7 +32,6 @@ fn parse_indicator_light_diagram(input: &str) -> usize {
         .chars()
         .enumerate()
         .fold(0, |mut acc, (i, x)| {
-
             match x {
                 '#' => acc += 1 << i,
                 '.' => {}
@@ -39,7 +41,6 @@ fn parse_indicator_light_diagram(input: &str) -> usize {
             }
 
             acc
-
         })
 }
 
@@ -59,7 +60,6 @@ struct Machine {
     indicator_light_diagram: usize,
     wiring_schematic: Vec<Vec<usize>>,
     jolt_requirements: Vec<usize>,
-
 }
 
 fn parse(input: &str) -> Vec<Machine> {
@@ -78,11 +78,15 @@ fn parse(input: &str) -> Vec<Machine> {
                 '[' => indicator_light_diagram = parse_indicator_light_diagram(s),
                 '(' => wiring_schematic.push(parse_wiring_schematic(s)),
                 '{' => jolt_requirements = parse_joltage_requirements(s),
-                _ => panic!("Unknown character in input {}", s)
+                _ => panic!("Unknown character in input {}", s),
             }
         }
 
-        let machine = Machine { indicator_light_diagram, wiring_schematic, jolt_requirements};
+        let machine = Machine {
+            indicator_light_diagram,
+            wiring_schematic,
+            jolt_requirements,
+        };
 
         machines.push(machine);
     }
@@ -124,7 +128,6 @@ fn solve_with_fewest_presses(target: usize, buttons: Vec<Vec<usize>>) -> Option<
     } else {
         return Some(result);
     }
-
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
@@ -136,7 +139,6 @@ mod tests {
     use std::result;
 
     use super::*;
-
 
     #[test]
     fn test_parse_light_indicator() {
