@@ -3,7 +3,12 @@ advent_of_code::solution!(1);
 use std::cmp::Reverse;
 use std::collections::HashMap;
 
-pub fn part_one(input: &str) -> Option<u64> {
+enum Frequency {
+    Most,
+    Least,
+}
+
+fn solve(input: &str, freq: Frequency) -> u64 {
     let counts =
         input
             .lines()
@@ -13,19 +18,26 @@ pub fn part_one(input: &str) -> Option<u64> {
                 acc
             });
 
-    let result = {
-        let mut entries = counts.iter().collect::<Vec<(&u64, &i32)>>();
+    let mut entries = counts.iter().collect::<Vec<(&u64, &i32)>>();
 
-        entries.sort_by_key(|&(_, &count)| Reverse(count));
+    entries.sort_by(|(_, count1), (_, count2)| match freq {
+        Frequency::Most => count2.cmp(count1),
+        Frequency::Least => count1.cmp(count2),
+    });
 
-        entries.into_iter().take(3).map(|(&k, _)| k).product()
-    };
+    entries.into_iter().take(3).map(|(&k, _)| k).product()
+}
+
+pub fn part_one(input: &str) -> Option<u64> {
+    let result = solve(input, Frequency::Most);
 
     Some(result)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let result = solve(input, Frequency::Least);
+
+    Some(result)
 }
 
 #[cfg(test)]
@@ -41,6 +53,6 @@ mod tests {
     #[test]
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        assert_eq!(result, Some(193050));
     }
 }
