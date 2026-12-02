@@ -35,7 +35,32 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let mut map = HashMap::new();
+    map.insert('r', 6);
+    map.insert('o', 1);
+    map.insert('y', 2);
+    map.insert('g', 3);
+    map.insert('b', 4);
+    map.insert('v', 5);
+
+    let mut problem = input
+        .chars()
+        .map(|c| map.get(&c).unwrap())
+        .collect::<Vec<_>>();
+    problem.sort_by(|a, b| b.cmp(a));
+
+    let result = problem
+        .into_iter()
+        .fold((0, 0), |(current_position, mut sum), &next_position| {
+            let diff = (next_position as i64 - current_position as i64).rem_euclid(6);
+
+            sum += if diff != 0 { diff } else { 6 };
+
+            (next_position, sum)
+        })
+        .1 as u64;
+
+    Some(result)
 }
 
 #[cfg(test)]
@@ -65,7 +90,21 @@ mod tests {
 
     #[test]
     fn test_part_two() {
-        let result = part_two(&advent_of_code::template::read_file("examples", DAY));
-        assert_eq!(result, None);
+        let cases = vec![
+            ("rybryb", 32),
+            ("vrvbvg", 33),
+            ("groovyyoyo", 55),
+            ("roygbvroygbvroygbv", 103),
+        ];
+
+        for (case, expected) in cases {
+            assert_eq!(
+                part_two(case),
+                Some(expected),
+                "Failed for case {}, expected {}",
+                case,
+                expected
+            );
+        }
     }
 }
