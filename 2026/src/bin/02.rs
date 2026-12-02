@@ -1,6 +1,19 @@
 use std::collections::HashMap;
+use std::sync::LazyLock;
 
 advent_of_code::solution!(2);
+
+static MAP: LazyLock<HashMap<char, i32>> = LazyLock::new(|| {
+    let mut map = HashMap::new();
+    map.insert('r', 6);
+    map.insert('o', 1);
+    map.insert('y', 2);
+    map.insert('g', 3);
+    map.insert('b', 4);
+    map.insert('v', 5);
+
+    map
+});
 
 /// Initial thoughts are to have a matrix, where one side is the current position and the other side
 /// is the new position. Then to find the distance of one move to another you just find that
@@ -11,17 +24,9 @@ advent_of_code::solution!(2);
 ///  one are the same then you + 6 for the distance, and again if the current position is bigger
 ///  than the next one you find the difference but again add 6.
 pub fn part_one(input: &str) -> Option<u64> {
-    let mut map = HashMap::new();
-    map.insert('r', 0);
-    map.insert('o', 1);
-    map.insert('y', 2);
-    map.insert('g', 3);
-    map.insert('b', 4);
-    map.insert('v', 5);
-
     let result = input
         .chars()
-        .map(|c| map.get(&c).unwrap())
+        .map(|c| MAP.get(&c).unwrap())
         .fold((0, 0), |(current_position, mut sum), &next_position| {
             let diff = (next_position as i64 - current_position as i64).rem_euclid(6);
 
@@ -35,17 +40,9 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let mut map = HashMap::new();
-    map.insert('r', 6);
-    map.insert('o', 1);
-    map.insert('y', 2);
-    map.insert('g', 3);
-    map.insert('b', 4);
-    map.insert('v', 5);
-
     let mut problem = input
         .chars()
-        .map(|c| map.get(&c).unwrap())
+        .map(|c| MAP.get(&c).unwrap())
         .collect::<Vec<_>>();
     problem.sort_by(|a, b| b.cmp(a));
 
