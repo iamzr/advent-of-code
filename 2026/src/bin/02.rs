@@ -1,19 +1,22 @@
 use std::collections::HashMap;
-use std::sync::LazyLock;
 
 advent_of_code::solution!(2);
 
-static MAP: LazyLock<HashMap<char, i32>> = LazyLock::new(|| {
-    let mut map = HashMap::new();
-    map.insert('r', 6);
-    map.insert('o', 1);
-    map.insert('y', 2);
-    map.insert('g', 3);
-    map.insert('b', 4);
-    map.insert('v', 5);
-
-    map
-});
+/// Originally using HashMap solutions too around 200 microseconds, and 300 micrsceonds for parts 1
+/// and 2 respectively. Used a LazyLock to take the HashMaps out of the functions, but that seemed
+/// to increase the times. Now using a match statement, we see around 32 and 130 microsecond for
+/// parts 1 and 2 respectively.
+fn char_map(c: char) -> Option<i32> {
+    match c {
+        'r' => Some(6),
+        'o' => Some(1),
+        'y' => Some(2),
+        'g' => Some(3),
+        'b' => Some(4),
+        'v' => Some(5),
+        _ => None,
+    }
+}
 
 /// Initial thoughts are to have a matrix, where one side is the current position and the other side
 /// is the new position. Then to find the distance of one move to another you just find that
@@ -26,8 +29,8 @@ static MAP: LazyLock<HashMap<char, i32>> = LazyLock::new(|| {
 pub fn part_one(input: &str) -> Option<u64> {
     let result = input
         .chars()
-        .map(|c| MAP.get(&c).unwrap())
-        .fold((0, 0), |(current_position, mut sum), &next_position| {
+        .map(|c| char_map(c).unwrap())
+        .fold((0, 0), |(current_position, mut sum), next_position| {
             let diff = (next_position as i64 - current_position as i64).rem_euclid(6);
 
             sum += if diff != 0 { diff } else { 6 };
@@ -42,13 +45,13 @@ pub fn part_one(input: &str) -> Option<u64> {
 pub fn part_two(input: &str) -> Option<u64> {
     let mut problem = input
         .chars()
-        .map(|c| MAP.get(&c).unwrap())
+        .map(|c| char_map(c).unwrap())
         .collect::<Vec<_>>();
     problem.sort_by(|a, b| b.cmp(a));
 
     let result = problem
         .into_iter()
-        .fold((0, 0), |(current_position, mut sum), &next_position| {
+        .fold((0, 0), |(current_position, mut sum), next_position| {
             let diff = (next_position as i64 - current_position as i64).rem_euclid(6);
 
             sum += if diff != 0 { diff } else { 6 };
