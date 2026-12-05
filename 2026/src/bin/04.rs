@@ -54,12 +54,9 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let result = input
-        .lines()
-        .collect()
-        .map(|barcode| minimum_instructions(barcode))
-        .sum::<Result<usize, _>>()
-        .expect("A barcode failed");
+    let barcode = input.lines().collect::<String>();
+
+    let result = minimum_instructions(&barcode).expect("Failed");
 
     Some(result as u64)
 }
@@ -95,7 +92,7 @@ mod tests {
     #[test]
     fn test_part_two() {
         let result = part_two(&advent_of_code::template::read_file_part(
-            "examples", DAY, 1,
+            "examples", DAY, 2,
         ));
         assert_eq!(result, Some(16));
     }
